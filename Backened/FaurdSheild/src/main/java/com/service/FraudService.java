@@ -1,5 +1,6 @@
 
 package com.service;
+import java.sql.Statement;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -15,8 +16,10 @@ import com.Data.Transaction;
 import com.Data.User;
 
 public class FraudService {
-    private static final String DB_PASSWORD = System.getenv("DB_PASSWORD");
-
+	private static final String DB_URL_USERS = System.getenv("DB_URL_USERS");
+	private static final String DB_URL_TRANSACTIONS = System.getenv("DB_URL_TRANSACTIONS");
+	private static final String DB_USER = System.getenv("DB_USER");
+	private static final String DB_PASSWORD = System.getenv("DB_PASSWORD");
     public int logic1_save(User u) {
 
         int result = 0;
@@ -26,10 +29,10 @@ public class FraudService {
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             Connection con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/fraudshield_users",
-                "root",
-                 DB_PASSWORD
-            );
+            	    DB_URL_USERS,
+            	    DB_USER,
+            	    DB_PASSWORD
+            	);
 
             PreparedStatement ps = con.prepareStatement(
                 "INSERT INTO users(first_name, last_name, email, password_hash, age, gender, account_number, address) VALUES(?,?,?,?,?,?,?,?)"
@@ -67,10 +70,10 @@ public class FraudService {
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             Connection con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/fraudshield_users",
-                "root",
-                 DB_PASSWORD
-            );
+            	    DB_URL_USERS,
+            	    DB_USER,
+            	    DB_PASSWORD
+            	);
 
             PreparedStatement ps = con.prepareStatement(
                 "SELECT * FROM users WHERE email=? AND password_hash=?"
@@ -103,10 +106,10 @@ public class FraudService {
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             Connection con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/fraudshield_users",
-                "root",
-                 DB_PASSWORD
-            );
+            	    DB_URL_USERS,
+            	    DB_USER,
+            	    DB_PASSWORD
+            	);
 
             PreparedStatement ps = con.prepareStatement(
                 "SELECT * FROM users WHERE email=?"
@@ -149,16 +152,17 @@ public class FraudService {
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             Connection con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/fraudshield_transactions",
-                "root",
-                 DB_PASSWORD
-            );
+            	    DB_URL_TRANSACTIONS,
+            	    DB_USER,
+            	    DB_PASSWORD
+            	);
 
             PreparedStatement ps = con.prepareStatement(
                 "INSERT INTO transactions " +
                 "(email, account_number, transaction_type, amount, " +
                 "receiver_account, description, transaction_status) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?)"
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                Statement.RETURN_GENERATED_KEYS
             );
 
             ps.setString(1, t.getEmail());
@@ -169,7 +173,18 @@ public class FraudService {
             ps.setString(6, t.getDescription());
             ps.setString(7, t.getTransactionStatus());
 
-            result = ps.executeUpdate();
+            int rows = ps.executeUpdate();
+
+            if (rows > 0) {
+
+                ResultSet rs = ps.getGeneratedKeys();
+
+                if (rs.next()) {
+                    result = rs.getInt(1);
+                }
+
+                rs.close();
+            }
 
             ps.close();
             con.close();
@@ -180,7 +195,6 @@ public class FraudService {
 
         return result;
     }
-
     public int logic5_saveHistory(Transaction t) {
 
         int result = 0;
@@ -190,11 +204,10 @@ public class FraudService {
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             Connection con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/fraudshield_transactions",
-                "root",
-                 DB_PASSWORD
-            );
-
+            	    DB_URL_TRANSACTIONS,
+            	    DB_USER,
+            	    DB_PASSWORD
+            	);
             PreparedStatement ps = con.prepareStatement(
                 "INSERT INTO transaction_history " +
                 "(email, account_number, transaction_type, amount, " +
@@ -233,10 +246,10 @@ public class FraudService {
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             Connection con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/fraudshield_transactions",
-                "root",
-                 DB_PASSWORD
-            );
+            	    DB_URL_TRANSACTIONS,
+            	    DB_USER,
+            	    DB_PASSWORD
+            	);
 
             PreparedStatement ps = con.prepareStatement(
                 "SELECT * FROM transaction_history WHERE account_number = ? ORDER BY history_id DESC"
@@ -284,15 +297,15 @@ public class FraudService {
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             Connection con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/fraudshield_transactions",
-                "root",
-                 DB_PASSWORD
-            );
+            	    DB_URL_TRANSACTIONS,
+            	    DB_USER,
+            	    DB_PASSWORD
+            	);
 
             PreparedStatement ps = con.prepareStatement(
                 "INSERT INTO customer_alerts " +
-                "(transaction_id, alert_type, risk_level, description, alert_status) " +
-                "VALUES (?, ?, ?, ?, ?)"
+                "(transaction_id, alert_type, risk_level, description, alert_status, account_number) " +
+                "VALUES (?, ?, ?, ?, ?, ?)"
             );
 
             ps.setInt(1, a.getTransactionId());
@@ -300,6 +313,7 @@ public class FraudService {
             ps.setString(3, a.getRiskLevel());
             ps.setString(4, a.getDescription());
             ps.setString(5, a.getAlertStatus());
+            ps.setString(6, a.getAccountNumber());
 
             result = ps.executeUpdate();
 
@@ -313,7 +327,6 @@ public class FraudService {
         return result;
     }
 
-
     // View Customer Alerts
     public List<Alert> logic8_viewAlerts() {
 
@@ -324,11 +337,10 @@ public class FraudService {
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             Connection con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/fraudshield_transactions",
-                "root",
-                 DB_PASSWORD
-            );
-
+            	    DB_URL_TRANSACTIONS,
+            	    DB_USER,
+            	    DB_PASSWORD
+            	);
             PreparedStatement ps = con.prepareStatement(
                 "SELECT * FROM customer_alerts ORDER BY alert_id DESC"
             );
@@ -376,11 +388,10 @@ public class FraudService {
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             Connection con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/fraudshield_transactions",
-                "root",
-                 DB_PASSWORD
-            );
-
+            	    DB_URL_TRANSACTIONS,
+            	    DB_USER,
+            	    DB_PASSWORD
+            	);
             PreparedStatement ps = con.prepareStatement(
                 "SELECT * FROM customer_alerts " +
                 "WHERE account_number = ? " +
