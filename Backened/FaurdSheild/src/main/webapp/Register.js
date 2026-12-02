@@ -69,6 +69,6 @@ registerForm.addEventListener("submit", function(event) {
         return;
     }
 
-    alert("Registration form validation successful!");
+    registerForm.submit();
 
 });
