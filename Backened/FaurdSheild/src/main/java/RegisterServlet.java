@@ -51,6 +51,7 @@ public class RegisterServlet extends HttpServlet {
         FraudService f = new FraudService();
 
         int result = f.logic1_save(u);
+  System.out.println("REGISTER RESULT: " + result);
 
         PrintWriter out = res.getWriter();
 
