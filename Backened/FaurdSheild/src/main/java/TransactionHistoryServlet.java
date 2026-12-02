@@ -80,7 +80,7 @@ public class TransactionHistoryServlet extends HttpServlet {
         }
 
         out.println("<br><br>");
-        out.println("<a href='http://127.0.0.1:5501/CustomerDashboard.html'>Back to Dashboard</a>");
+        out.println("<a href='CustomerDashboard.html'>Back to Dashboard</a>");
 
         out.println("</body>");
         out.println("</html>");

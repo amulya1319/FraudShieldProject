@@ -64,7 +64,7 @@ public class CustomerAlertServlet extends HttpServlet {
         res.getWriter().println("<br><br>");
 
         res.getWriter().println(
-            "<a href='http://127.0.0.1:5501/CustomerDashboard.html'>Back to Dashboard</a>"
+            "<a href='CustomerDashboard.html'>Back to Dashboard</a>"
         );
 
         res.getWriter().println("</body></html>");

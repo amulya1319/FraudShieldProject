@@ -32,7 +32,8 @@ public class LoginServlet extends HttpServlet {
         int result = f.logic2_login(u);
 
         if (result == 1) {
-        	res.sendRedirect("http://127.0.0.1:5501/CustomerDashboard.html");
+            res.sendRedirect("CustomerDashboard.html");
+        	
         } else {
             res.setContentType("text/html");
             res.getWriter().println("<h2>Invalid Email or Password</h2>");

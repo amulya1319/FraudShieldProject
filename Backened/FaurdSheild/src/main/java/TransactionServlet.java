@@ -54,7 +54,7 @@ public class TransactionServlet extends HttpServlet {
 	            }
 
 	            res.getWriter().println(
-	            	    "<br><br><a href='http://127.0.0.1:5501/CustomerDashboard.html'>Back to Dashboard</a>"
+	            	    "<br><br><a href='CustomerDashboard.html'>Back to Dashboard</a>"
 	            	);
 	            res.getWriter().println("</body></html>");
 
